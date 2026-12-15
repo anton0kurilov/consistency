@@ -1,15 +1,20 @@
 {
     "devDependencies": {
-        "@parcel/packager-raw-url": "^2.16.3",
-        "@parcel/transformer-sass": "^2.16.3",
-        "@parcel/transformer-webmanifest": "^2.16.3",
-        "parcel": "^2.16.3"
+        "@sveltejs/vite-plugin-svelte": "^7.3.3",
+        "prettier": "^3.10.3",
+        "prettier-plugin-svelte": "^4.2.0",
+        "svelte": "^5.61.1",
+        "svelte-check": "^4.8.1",
+        "typescript": "^6.0.3",
+        "vite": "^8.4.4"
     },
     "scripts": {
-        "start": "parcel public/index.html",
-        "dev": "parcel public/index.html",
-        "build": "rm -rf dist/* && parcel build public/index.html"
+        "start": "vite",
+        "dev": "vite",
+        "build": "vite build",
+        "check": "svelte-check",
+        "preview": "vite preview",
+        "test": "node --test"
     },
-    "source": "public/index.html",
-    "browserslist": "> 0.5%, last 2 versions, not dead"
+    "type": "module"
 }

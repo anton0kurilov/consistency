@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2'
+const CACHE_VERSION = '__VERSION__'
 const CACHE_NAME = `consistency-${CACHE_VERSION}`
 const SHELL_URL = new URL('./', self.location).toString()
 
@@ -38,7 +38,7 @@ const cacheResponse = async (request, response) => {
     }
 
     const cache = await caches.open(CACHE_NAME)
-    cache.put(request, response.clone())
+    await cache.put(request, response.clone())
     return response
 }
 
@@ -46,7 +46,14 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(CACHE_NAME)
-            .then((cache) => cache.addAll([SHELL_URL]))
+            .then((cache) =>
+                cache.addAll([
+                    SHELL_URL,
+                    './manifest.json',
+                    './favicon.svg',
+                    ...__ASSETS__,
+                ]),
+            )
             .then(() => self.skipWaiting()),
     )
 })
@@ -58,7 +65,11 @@ self.addEventListener('activate', (event) => {
             .then((keys) =>
                 Promise.all(
                     keys
-                        .filter((key) => key !== CACHE_NAME)
+                        .filter(
+                            (key) =>
+                                key.startsWith('consistency-') &&
+                                key !== CACHE_NAME,
+                        )
                         .map((key) => caches.delete(key)),
                 ),
             )
@@ -85,26 +96,19 @@ self.addEventListener('fetch', (event) => {
                 .then((response) => cacheResponse(request, response))
                 .catch(async () => {
                     const cache = await caches.open(CACHE_NAME)
-                    return cache.match(request) || cache.match(SHELL_URL)
+                    return (
+                        (await cache.match(request)) || cache.match(SHELL_URL)
+                    )
                 }),
         )
         return
     }
 
     event.respondWith(
-        caches.match(request).then((cached) => {
-            if (cached) {
-                event.waitUntil(
-                    fetch(request).then((response) =>
-                        cacheResponse(request, response),
-                    ),
-                )
-                return cached
-            }
-
-            return fetch(request).then((response) =>
-                cacheResponse(request, response),
-            )
+        caches.open(CACHE_NAME).then(async (cache) => {
+            const cached = await cache.match(request)
+            if (cached) return cached
+            return cacheResponse(request, await fetch(request))
         }),
     )
 })

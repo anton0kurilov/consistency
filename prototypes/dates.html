@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Consistency · Выбор даты</title>
+    <style>
+        * { box-sizing: border-box }
+        body {
+            margin: auto;
+            padding: 22px 18px;
+            max-width: 1260px;
+            background: #ebebeb;
+            color: #242424;
+            font: 15px/1.4 system-ui, sans-serif;
+        }
+        main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px }
+        section { min-width: 0 }
+        h2 { font-size: 17px; margin: 0 0 12px }
+        iframe {
+            display: block;
+            width: 100%;
+            height: clamp(620px, calc(100svh - 126px), 844px);
+            border: 0;
+            border-radius: 16px;
+        }
+        nav { display: none }
+        p { color: #515151; margin: 14px 0 0 }
+        @media (max-width: 930px) {
+            body { max-width: 480px; padding: 8px }
+            nav { display: flex; margin-bottom: 6px }
+            button {
+                flex: 1;
+                border: 0;
+                background: transparent;
+                font: 500 13px system-ui, sans-serif;
+                min-height: 44px;
+                color: #515151;
+            }
+            button[aria-pressed=true] { color: #111; font-weight: 700; text-decoration: underline; text-underline-offset: 5px }
+            main { display: block }
+            section:not(.selected), h2 { display: none }
+            iframe { height: calc(100svh - 110px) }
+            p { margin: 8px; font-size: 13px }
+        }
+    </style>
+</head>
+<body>
+    <nav aria-label="Расположение календаря">
+        <button aria-pressed="true">Под фото</button>
+        <button aria-pressed="false">На фото</button>
+        <button aria-pressed="false">По нажатию</button>
+    </nav>
+    <main>
+        <section class="selected">
+            <h2>Под обложкой</h2>
+            <iframe title="Даты под обложкой" src="redesign.html?variant=week&amp;dates=below"></iframe>
+        </section>
+        <section>
+            <h2>На обложке</h2>
+            <iframe title="Даты на обложке" src="redesign.html?variant=week&amp;dates=cover"></iframe>
+        </section>
+        <section>
+            <h2>По нажатию на дату</h2>
+            <iframe title="Скрытый календарь" src="redesign.html?variant=week&amp;dates=compact"></iframe>
+        </section>
+    </main>
+    <p>Нажми на «Сегодня», чтобы переключить неделю.</p>
+    <script>
+        const buttons = document.querySelectorAll('nav button')
+        const panels = document.querySelectorAll('section')
+        buttons.forEach((button, index) => {
+            button.onclick = () => {
+                buttons.forEach((item, position) => {
+                    item.setAttribute('aria-pressed', String(position === index))
+                    panels[position].classList.toggle('selected', position === index)
+                })
+            }
+        })
+    </script>
+</body>
+</html>

@@ -8,10 +8,9 @@
             "sizes": "any"
         }
     ],
-    "start_url": "https://consistency.kurilov.site",
-    "background_color": "#0d0d0d",
+    "start_url": "./",
+    "background_color": "#ffffff",
     "display": "standalone",
     "lang": "ru-RU",
-    "orientation": "portrait-primary",
-    "theme_color": "#0d0d0d"
+    "theme_color": "#ffffff"
 }

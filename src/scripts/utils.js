@@ -1,24 +1,4 @@
-import {MAX_PAST_DAYS} from './constants.js'
-
-export const $ = (sel, root = document) => root.querySelector(sel)
-export const $$ = (sel, root = document) =>
-    Array.from(root.querySelectorAll(sel))
-
-export const cloneTemplate = (id) => {
-    const t = document.getElementById(id)
-    if (!(t instanceof HTMLTemplateElement)) {
-        throw new Error(`Template not found: ${id}`)
-    }
-    return t.content.firstElementChild.cloneNode(true)
-}
-
-export const todayKey = () => {
-    const d = new Date()
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    const day = String(d.getDate()).padStart(2, '0')
-    return `${y}-${m}-${day}` // YYYY-MM-DD in local time
-}
+export const todayKey = () => dateKey(new Date())
 
 export const dateKey = (d) => {
     const y = d.getFullYear()
@@ -53,40 +33,10 @@ export const formatDayTitle = (date) =>
         month: 'long',
     }).format(date)
 
-export const formatDateKeyShort = (key) => {
-    const parsed = parseDateKeyToDate(key)
-    if (!parsed) return key
-    const day = String(parsed.getDate()).padStart(2, '0')
-    const month = String(parsed.getMonth() + 1).padStart(2, '0')
-    return `${day}.${month}.${parsed.getFullYear()}`
-}
-
 export const formatDayTitleByKey = (key) => {
     const parsed = parseDateKeyToDate(key)
     if (!parsed) return key
     return formatDayTitle(parsed)
-}
-
-export const getRecentDayOptions = () => {
-    const days = []
-    for (let offset = 0; offset <= MAX_PAST_DAYS; offset++) {
-        const date = addDays(new Date(), -offset)
-        days.push({
-            key: dateKey(date),
-            date,
-            dayNumber: String(date.getDate()),
-            weekday: new Intl.DateTimeFormat('ru-RU', {
-                weekday: 'short',
-            })
-                .format(date)
-                .replace('.', '')
-                .toUpperCase(),
-            title: formatDayTitle(date),
-            isToday: offset === 0,
-            isYesterday: offset === 1,
-        })
-    }
-    return days
 }
 
 export const toStartOfDay = (date) => {
