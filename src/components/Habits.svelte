@@ -15,6 +15,7 @@
     let {
         habits,
         today,
+        desktop,
         selectedDay = $bindable(),
         ontoggle,
         onchange,
@@ -99,87 +100,104 @@
     </svg>
 {/snippet}
 
-<div class="week-heading">
-    <header class="view-header">
-        <h1 class="view-title" class:dated={!recent && selectedDay !== today}>
+<div class="date-panel">
+    <div class="week-heading">
+        <header class="view-header">
+            <h1
+                class="view-title"
+                class:dated={!recent && selectedDay !== today}
+            >
+                {#if desktop}
+                    {title}
+                {:else}
+                    <button
+                        type="button"
+                        class="date-trigger"
+                        data-calendar
+                        aria-expanded={calendarOpen}
+                        aria-controls="week-calendar"
+                        aria-label={`${title}, выбрать дату`}
+                        onclick={() => (calendarOpen = !calendarOpen)}
+                    >
+                        {title}{@render arrow('m5 8 5 5 5-5')}
+                    </button>
+                {/if}
+            </h1>
+            <p>{subtitle}</p>
+        </header>
+        {#if available.length}
+            <ProgressRing habits={available} day={selectedDay} />
+        {/if}
+        {#if selectedDay !== today}
             <button
                 type="button"
-                class="date-trigger"
-                data-calendar
-                aria-expanded={calendarOpen}
-                aria-controls="week-calendar"
-                aria-label={`${title}, выбрать дату`}
-                onclick={() => (calendarOpen = !calendarOpen)}
+                class="app-today"
+                data-today
+                aria-label="Сегодня, вернуться к текущему дню"
+                onclick={() => choose(today)}
             >
-                {title}{@render arrow('m5 8 5 5 5-5')}
+                {@render arrow(
+                    'M5 5h10q1 0 1 1v9q0 1-1 1H5q-1 0-1-1V6q0-1 1-1ZM7 3v4m6-4v4M4 9h12',
+                )}
+                Сегодня
             </button>
-        </h1>
-        <p>{subtitle}</p>
-    </header>
-    {#if available.length}
-        <ProgressRing habits={available} day={selectedDay} />
-    {/if}
-    {#if selectedDay !== today}
-        <button
-            type="button"
-            class="app-today"
-            data-today
-            aria-label="Сегодня, вернуться к текущему дню"
-            onclick={() => choose(today)}
-        >
-            {@render arrow(
-                'M5 5h10q1 0 1 1v9q0 1-1 1H5q-1 0-1-1V6q0-1 1-1ZM7 3v4m6-4v4M4 9h12',
-            )}
-            Сегодня
-        </button>
-    {/if}
-    <img class="week-cover" src={cover} width="420" height="420" alt="" />
-    <div class="cover-rail" bind:this={rail}>
-        <div class="day-rail pane" role="group" aria-label="Выбор дня">
-            {#each week as date, i}
-                {@const key = dateKey(date)}
-                <button
-                    type="button"
-                    class="rail-day"
-                    data-day={key}
-                    aria-current={key === today ? 'date' : undefined}
-                    aria-pressed={key === selectedDay}
-                    aria-label={formatDayTitle(date)}
-                    disabled={key > today}
-                    onclick={() => choose(key)}
-                >
-                    <span>{days[i]}</span><strong>{date.getDate()}</strong>
-                </button>
-            {/each}
+        {/if}
+        <img class="week-cover" src={cover} width="420" height="420" alt="" />
+        <div class="cover-rail" bind:this={rail}>
+            <div class="day-rail pane" role="group" aria-label="Выбор дня">
+                {#each week as date, i}
+                    {@const key = dateKey(date)}
+                    <button
+                        type="button"
+                        class="rail-day"
+                        data-day={key}
+                        aria-current={key === today ? 'date' : undefined}
+                        aria-pressed={key === selectedDay}
+                        aria-label={formatDayTitle(date)}
+                        disabled={key > today}
+                        onclick={() => choose(key)}
+                    >
+                        <span>{days[i]}</span><strong>{date.getDate()}</strong>
+                    </button>
+                {/each}
+            </div>
         </div>
     </div>
-</div>
 
-<div id="week-calendar" class="week-calendar" hidden={!calendarOpen}>
-    <div class="week-calendar-header">
-        <p class="week-period" aria-live="polite">
-            {shortDate.formatRange(monday, week[6])}
-        </p>
-        <div class="week-arrows" role="group" aria-label="Переключение недель">
-            <button
-                type="button"
-                class="week-arrow"
-                data-shift="-1"
-                aria-label="Предыдущая неделя"
-                onclick={() => shift(-7)}
+    <div
+        id="week-calendar"
+        class="week-calendar"
+        hidden={!desktop && !calendarOpen}
+    >
+        <div class="week-calendar-header">
+            <p class="week-period" aria-live="polite">
+                {shortDate.formatRange(monday, week[6])}
+            </p>
+            <div
+                class="week-arrows"
+                role="group"
+                aria-label="Переключение недель"
             >
-                {@render arrow('m8 5 5 5-5 5')}
-            </button>
-            <button
-                type="button"
-                class="week-arrow"
-                data-shift="1"
-                aria-label="Следующая неделя"
-                onclick={() => shift(7)}
-                disabled={dateKey(week[6]) >= today}
-            >
-                {@render arrow('m8 5 5 5-5 5')}
-            </button>
+                <button
+                    type="button"
+                    class="week-arrow"
+                    data-shift="-1"
+                    aria-label="Предыдущая неделя"
+                    onclick={() => shift(-7)}
+                >
+                    {@render arrow('m8 5 5 5-5 5')}
+                </button>
+                <button
+                    type="button"
+                    class="week-arrow"
+                    data-shift="1"
+                    aria-label="Следующая неделя"
+                    onclick={() => shift(7)}
+                    disabled={dateKey(week[6]) >= today}
+                >
+                    {@render arrow('m8 5 5 5-5 5')}
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -196,6 +214,24 @@
 </div>
 
 <style>
+    .date-panel {
+        display: contents;
+    }
+    :global(.desktop) .date-panel {
+        display: block;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        min-width: 0;
+    }
+    :global(.desktop) .habit-content {
+        min-width: 0;
+    }
+    @media (max-height: 580px) {
+        :global(.desktop) .date-panel {
+            position: static;
+        }
+    }
     .week-heading .view-title.dated {
         font-size: clamp(29px, 8.6vw, 36px);
     }
@@ -203,7 +239,7 @@
         color: var(--muted);
         margin: 24px 0 4px;
     }
-    @media (min-width: 568px) and (max-height: 510px) {
+    @media (min-width: 568px) and (max-width: 1023px) and (max-height: 510px) {
         .habit-content {
             grid-area: 1 / 2 / 3;
             min-width: 0;

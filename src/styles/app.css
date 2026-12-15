@@ -863,7 +863,7 @@ body:has(.day-sheet[open]) {
         padding-bottom: 8px;
     }
 }
-@media (min-width: 481px) and (max-height: 510px) {
+@media (min-width: 481px) and (max-width: 1023px) and (max-height: 510px) {
     #app {
         width: min(100%, 900px);
         padding: 0;
@@ -879,7 +879,7 @@ body:has(.day-sheet[open]) {
         border-radius: 20px 20px 0 0;
     }
 }
-@media (min-width: 568px) and (max-height: 510px) {
+@media (min-width: 568px) and (max-width: 1023px) and (max-height: 510px) {
     .app-body:has(.cover-rail, .heatmap) {
         --gutter: 16px;
         display: grid;
@@ -934,7 +934,7 @@ body:has(.day-sheet[open]) {
         margin-inline: auto;
     }
 }
-@media (min-width: 568px) and (max-height: 380px) {
+@media (min-width: 568px) and (max-width: 1023px) and (max-height: 380px) {
     .app-body:has(.heatmap) {
         grid-template-rows: auto auto auto auto;
         align-content: safe center;
@@ -960,7 +960,8 @@ body:has(.day-sheet[open]) {
         align-self: center;
     }
 }
-@media (max-width: 374px), (min-width: 568px) and (max-height: 510px) {
+@media (max-width: 374px),
+    (min-width: 568px) and (max-width: 1023px) and (max-height: 510px) {
     .heatmap button {
         position: relative;
     }
@@ -976,4 +977,133 @@ body:has(.day-sheet[open]) {
     *::after {
         transition: none !important;
     }
+}
+
+/* Wide layout. Keep the date next to the list as it scrolls. */
+body:has(.desktop) {
+    background: white;
+}
+#app:has(.desktop) {
+    width: 100%;
+    padding: 0;
+}
+.app.desktop {
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+}
+.desktop .app-header,
+.desktop .app-body {
+    width: min(100%, 1060px);
+    margin-inline: auto;
+    padding-inline: 40px;
+    scrollbar-gutter: stable both-edges;
+}
+.desktop .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 24px;
+    overflow: hidden;
+    padding-block: clamp(16px, 5vh, 60px) clamp(24px, 6vh, 72px);
+}
+@font-face {
+    font-family: Fraunces;
+    src: url('../assets/fonts/fraunces-latin-600-italic.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+}
+.app-name {
+    font: italic 600 clamp(24px, 3vw, 28px) / 1.2 Fraunces, Georgia, serif;
+    letter-spacing: -0.035em;
+}
+.desktop .app-nav {
+    width: 390px;
+    margin: 0;
+}
+.desktop .app-nav button {
+    font-size: 14px;
+}
+.desktop .app-body {
+    --gutter: clamp(20px, 2.2vw, 32px);
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 0 clamp(36px, 6vw, 80px);
+    align-content: start;
+    align-items: start;
+    padding-block: 0 48px;
+}
+.desktop .week-heading {
+    min-height: clamp(270px, 36vh, 360px);
+    margin: 0;
+    padding: 24px var(--gutter) 108px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.desktop .week-heading .view-title {
+    font-size: clamp(36px, 3.6vw, 48px);
+}
+.desktop .cover-rail {
+    bottom: 15px;
+}
+.desktop .week-calendar {
+    padding: 12px 0 0;
+    border: 0;
+}
+.desktop .week-period {
+    font-size: 15px;
+}
+.desktop .habit-content .habit-list {
+    margin-top: 0;
+}
+.desktop .habit-content .habit {
+    min-height: 56px;
+    font-size: 17px;
+}
+.desktop .habit-content li + li {
+    border-top: 1px solid var(--line);
+}
+.desktop .app-body > .view-header {
+    padding: 0;
+    margin: 0 0 28px;
+}
+.desktop .app-body:has(.heatmap) {
+    grid-template-rows: auto auto auto 1fr;
+}
+.desktop .totals {
+    grid-area: 2 / 1;
+    width: 100%;
+    margin: 0;
+}
+.desktop .app-body:has(.heatmap) .breakdown {
+    grid-area: 3 / 1 / 5;
+}
+.desktop .period {
+    grid-area: 1 / 2;
+    margin: -4px 0 24px;
+}
+.desktop .heatmap {
+    grid-area: 2 / 2 / 4;
+    align-self: start;
+    gap: 8px;
+}
+.desktop .heat-key {
+    grid-area: 4 / 2;
+}
+.desktop .day-sheet {
+    inset: 0;
+    margin: auto;
+    border-radius: 20px;
+    max-height: 90dvh;
+}
+.desktop .app-body:has(.sync-card) .view-header {
+    grid-column: 1 / -1;
+}
+.desktop .sync-card {
+    min-width: 0;
+}
+.desktop .sync-card + .sync-card {
+    border-left: 1px solid var(--line);
+    padding-left: clamp(24px, 4vw, 56px);
 }

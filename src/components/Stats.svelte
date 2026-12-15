@@ -6,7 +6,7 @@
     import {calcCompletionStats, calcStreak} from '../scripts/domain.js'
     import {addDays, pluralize} from '../scripts/utils.js'
 
-    let {habits, today, ontoggle} = $props()
+    let {habits, today, desktop, ontoggle} = $props()
     const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
     const dateFormat = new Intl.DateTimeFormat('ru', {
         day: 'numeric',
@@ -21,7 +21,7 @@
     let requestedStart = $state(null)
     let focused = $state(null)
     let opened = $state(null)
-    let expanded = $state(false)
+    let expanded = $derived(desktop)
     let sheet
     let grid = $state()
     let arrows = $state()

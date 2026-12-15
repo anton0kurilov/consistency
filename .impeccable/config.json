@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "files": [
+          "src/styles/app.css"
+        ],
+        "createdAt": "2026-12-15T15:18:09.048Z",
+        "reason": "Design review: Fraunces SemiBold Italic is an intentional desktop wordmark trial selected from three rendered alternatives. The interface uses system-ui."
+      }
+    ]
+  }
+}
